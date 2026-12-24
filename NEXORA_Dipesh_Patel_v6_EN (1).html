@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXORA — Dipesh Patel</title>
+  <style>
+    :root {
+      --navy:#0b1f3a; --navy-light:#16325c; --navy-soft:#e8eef7;
+      --yellow:#f5b700; --yellow-soft:#fff8e1; --white:#ffffff; --bg:#eef2f7;
+      --text:#0b1f3a; --muted:#5a6b82; --border:#d8e0ec;
+      --green:#16a34a; --green-dark:#15803d; --green-soft:#dcfce7;
+      --red:#dc2626; --red-soft:#fee2e2; --orange:#d97706; --orange-soft:#fef3c7;
+      --radius:16px; --radius-sm:12px; --shadow:0 4px 16px rgba(11,31,58,0.08);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#061324; color:var(--text); display:flex; justify-content:center; min-height:100vh; }
+    .app-shell { width:100%; max-width:480px; min-height:100vh; background:var(--bg); display:flex; flex-direction:column; }
+    .app-header { background:linear-gradient(135deg,var(--navy),var(--navy-light)); color:var(--white); padding:14px 16px 12px; position:sticky; top:0; z-index:50; }
+    .header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand-logo { width:38px; height:38px; border-radius:10px; background:var(--yellow); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.05rem; }
+    .brand-text h1 { font-size:1.08rem; font-weight:800; line-height:1.1; }
+    .brand-text p { font-size:0.72rem; color:#cbd5e1; margin-top:2px; }
+    .sync-pill { font-size:0.7rem; font-weight:700; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.12); color:#86efac; border:1px solid rgba(134,239,172,0.4); white-space:nowrap; }
+    .sync-pill.pending { color:var(--yellow); border-color:rgba(245,183,0,0.45); }
+    .top-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:rgba(255,255,255,0.1); padding:4px; border-radius:12px; }
+    .tab-btn { min-height:40px; border:none; background:transparent; color:#cbd5e1; font-size:0.78rem; font-weight:800; border-radius:9px; cursor:pointer; font-family:inherit; }
+    .tab-btn.active { background:var(--yellow); color:var(--navy); }
+    .app-main { flex:1; padding:14px 14px 36px; }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .card { background:var(--white); border-radius:var(--radius); padding:15px; margin-bottom:13px; box-shadow:var(--shadow); border:1px solid var(--border); }
+    .card-title { font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:var(--navy); margin-bottom:11px; display:flex; align-items:center; justify-content:space-between; }
+    .step-badge { background:var(--navy-soft); color:var(--navy); padding:2px 8px; border-radius:999px; font-size:0.68rem; font-weight:800; }
+    .staff-pill { min-height:44px; border:2px solid var(--border); background:#f8fafc; color:var(--navy); border-radius:var(--radius-sm); padding:9px 8px; font-size:0.82rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .staff-pill.active { border-color:var(--yellow); background:var(--navy); color:var(--yellow); }
+    .paymode-toggle { display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--navy-soft); padding:5px; border-radius:12px; margin-bottom:12px; }
+    .paymode-btn { min-height:44px; border:none; border-radius:9px; background:transparent; color:var(--navy); font-size:0.86rem; font-weight:800; cursor:pointer; font-family:inherit; }
+    .paymode-btn.active { background:var(--navy); color:var(--yellow); }
+    .form-group { margin-bottom:11px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    label { display:block; font-size:0.76rem; font-weight:700; color:var(--navy); margin-bottom:5px; }
+    input,select,textarea { width:100%; min-height:44px; padding:10px 12px; font-size:0.92rem; font-weight:600; color:var(--navy); background:#f8fafc; border:2px solid var(--border); border-radius:var(--radius-sm); outline:none; font-family:inherit; }
+    .phone-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+    .btn-call-inline { min-height:44px; padding:0 14px; border-radius:var(--radius-sm); background:var(--navy-soft); color:var(--navy); border:2px solid var(--navy); font-weight:800; font-size:0.84rem; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+    .breakdown-box { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:0.78rem; }
+    .bd-row { display:flex; justify-content:space-between; padding:3px 0; color:var(--muted); font-weight:600; }
+    .bd-row strong { color:var(--navy); }
+    .bd-row.total { border-top:1px dashed var(--border); margin-top:5px; padding-top:6px; font-size:0.84rem; color:var(--navy); font-weight:800; }
+    .addon-check { display:flex; align-items:center; gap:8px; background:var(--yellow-soft); border:1px solid #fcd34d; border-radius:10px; padding:9px 11px; margin-bottom:6px; cursor:pointer; font-size:0.8rem; font-weight:700; color:#78350f; }
+    .addon-check input[type="checkbox"] { width:20px; height:20px; min-height:20px; margin:0; accent-color:var(--navy); }
+    .summary-card { background:linear-gradient(155deg,var(--navy),var(--navy-light)); color:var(--white); border-radius:var(--radius); padding:16px; margin-bottom:14px; border:2px solid var(--yellow); }
+    .summary-header { display:flex; justify-content:space-between; align-items:center; padding-bottom:11px; border-bottom:1px dashed rgba(255,255,255,0.25); margin-bottom:12px; }
+    .summary-loan { font-size:1.6rem; font-weight:900; color:var(--yellow); }
+    .roi-badge { background:rgba(245,183,0,0.18); border:1px solid var(--yellow); color:var(--yellow); border-radius:10px; padding:6px 10px; text-align:right; font-size:0.8rem; font-weight:800; }
+    .emi-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .emi-card { background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.16); border-radius:12px; padding:10px 11px; }
+    .emi-card.featured { background:rgba(245,183,0,0.16); border-color:var(--yellow); }
+    .emi-amt { font-size:1.15rem; font-weight:800; color:var(--white); margin-top:2px; }
+    .btn-stack { display:flex; flex-direction:column; gap:9px; }
+    .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .btn { width:100%; min-height:46px; border:none; border-radius:var(--radius-sm); padding:10px 12px; font-size:0.86rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-family:inherit; text-decoration:none; }
+    .btn-navy { background:var(--navy); color:var(--white); }
+    .btn-outline { background:var(--white); color:var(--navy); border:2px solid var(--navy); }
+    .btn-yellow { background:var(--yellow); color:var(--navy); }
+    .btn-whatsapp { background:linear-gradient(135deg,var(--green),var(--green-dark)); color:var(--white); }
+    .btn-danger { background:var(--red-soft); color:var(--red); border:1px solid #fecaca; }
+    .btn-sm { min-height:40px; font-size:0.78rem; padding:8px 10px; }
+    .mode-switch { display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--white); padding:6px; border-radius:14px; border:1px solid var(--border); margin-bottom:12px; }
+    .mode-btn { min-height:42px; border:none; border-radius:10px; font-size:0.84rem; font-weight:800; cursor:pointer; background:transparent; color:var(--navy); }
+    .mode-btn.active { background:var(--navy); color:var(--white); }
+    .toolbar-card { background:var(--white); border-radius:var(--radius); padding:12px; border:1px solid var(--border); margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:13px; }
+    .kpi-card { background:var(--white); border-radius:14px; padding:12px 8px; text-align:center; border:1px solid var(--border); }
+    .kpi-val { font-size:1.3rem; font-weight:900; color:var(--navy); }
+    .kpi-val.blue { color:#0284c7; }
+    .kpi-val.green { color:var(--green-dark); }
+    .kpi-val.orange { color:var(--orange); }
+    .kpi-lbl { font-size:0.64rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin-top:3px; }
+    .cart-card { background:var(--yellow-soft); border:2px solid var(--yellow); border-radius:var(--radius); padding:13px; margin-bottom:13px; }
+    .cart-item { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:9px 10px; margin-bottom:8px; display:flex; justify-content:space-between; gap:8px; font-size:0.78rem; }
+    .cart-del { background:var(--red-soft); color:var(--red); border:none; border-radius:7px; padding:5px 8px; font-weight:800; cursor:pointer; }
+    .lead-card { background:var(--white); border-radius:var(--radius); padding:14px; margin-bottom:12px; border:1px solid var(--border); }
+    .lead-top { display:flex; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .lead-name { font-size:1.02rem; font-weight:800; color:var(--navy); }
+    .lead-phone { font-size:0.82rem; font-weight:700; color:var(--muted); }
+    .badges-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .badge { font-size:0.7rem; font-weight:800; padding:4px 8px; border-radius:8px; }
+    .badge-mode { background:var(--yellow-soft); color:#854d0e; }
+    .badge-bike { background:var(--navy-soft); color:var(--navy); }
+    .badge-staff { background:#fef9c3; color:#713f12; }
+    .badge-synced { background:var(--green-soft); color:var(--green-dark); }
+    .badge-pending { background:var(--orange-soft); color:#9a3412; }
+    .lead-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:9px; margin-bottom:10px; }
+    .m-label { font-size:0.62rem; font-weight:800; color:var(--muted); text-transform:uppercase; }
+    .m-val { font-size:0.9rem; font-weight:900; color:var(--navy); }
+    .lead-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:9px; }
+    .act-btn { min-height:38px; border:none; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+    .act-call { background:var(--navy-soft); color:var(--navy); }
+    .act-wa { background:var(--green-soft); color:var(--green-dark); }
+    .act-admin { background:var(--yellow-soft); color:#854d0e; }
+    .act-del { background:var(--red-soft); color:var(--red); }
+    .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--navy); color:var(--yellow); border:2px solid var(--yellow); padding:10px 18px; border-radius:999px; font-size:0.84rem; font-weight:800; opacity:0; transition:all 0.2s; z-index:200; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo">NX</div>
+          <div class="brand-text">
+            <h1>NEXORA PRO</h1>
+            <p>Maru Automobiles • Dipesh Patel</p>
+          </div>
+        </div>
+        <div class="sync-pill" id="headerSyncPill">● Fresh Start</div>
+      </div>
+      <nav class="top-tabs">
+        <button type="button" class="tab-btn active" data-tab="tab-entry">+ New Quote</button>
+        <button type="button" class="tab-btn" data-tab="tab-leads">My Leads</button>
+        <button type="button" class="tab-btn" data-tab="tab-settings">Settings</button>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <section id="tab-entry" class="tab-panel active">
+        
+        <div class="card">
+          <div class="card-title"><span>Staff Executive</span><span class="step-badge">Step 1</span></div>
+          <button type="button" class="staff-pill active" disabled style="width:100%;">✓ Logged in as: Dipesh Patel</button>
+        </div>
+        
+        <div class="card">
+          <div class="card-title"><span>Customer Details</span><span class="step-badge">Step 2</span></div>
+          <div class="form-group"><label for="custName">Customer Name</label><input type="text" id="custName" placeholder="e.g., Rahul Sharma" /></div>
+          <div class="form-group">
+            <label for="custPhone">Mobile Number (10 digits)</label>
+            <div class="phone-row">
+              <input type="tel" id="custPhone" inputmode="numeric" maxlength="10" placeholder="e.g., 9876543210" />
+              <a href="#" class="btn-call-inline" id="btnCallInline">📞 Call</a>
+            </div>
+          </div>
+          <div class="form-group"><label for="custRemark">Remark / Reply Note</label><textarea id="custRemark" rows="2" placeholder="Optional note..."></textarea></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Bike &amp; Payment Mode</span><span class="step-badge">Step 3</span></div>
+          <div class="paymode-toggle">
+            <button type="button" class="paymode-btn active" data-mode="Loan">💳 Finance / Loan</button>
+            <button type="button" class="paymode-btn" data-mode="Direct Cash">💵 Direct Cash</button>
+          </div>
+          <div class="form-group"><label for="bikeModel">Royal Enfield Model (51 Variants)</label><select id="bikeModel"></select></div>
+          <div id="addonsGroupWrap" style="margin-bottom:10px;">
+            <label class="addon-check"><input type="checkbox" id="chkCompOnly" /><span style="flex:1;">Comprehensive Insurance Only</span><strong id="lblCompOnlyPrice">₹0</strong></label>
+            <label class="addon-check"><input type="checkbox" id="chkWarranty" checked /><span style="flex:1;">Extended Warranty (+2 Yr)</span><strong id="lblWarrantyPrice">₹0</strong></label>
+            <label class="addon-check"><input type="checkbox" id="chkGuard" checked /><span style="flex:1;">Engine Guard + Sump Guard</span><strong id="lblGuardPrice">₹0</strong></label>
+          </div>
+          <div class="breakdown-box" id="priceBreakdownBox">
+            <div class="bd-row"><span>Ex-Showroom</span><strong id="bdExShowroom">₹0</strong></div>
+            <div class="bd-row"><span>RTO</span><strong id="bdRto">₹0</strong></div>
+            <div class="bd-row"><span id="bdInsLabel">Insurance</span><strong id="bdIns">₹0</strong></div>
+            <div class="bd-row" id="bdWarrantyRow"><span>Warranty</span><strong id="bdWarranty">₹0</strong></div>
+            <div class="bd-row" id="bdGuardRow"><span>Guard</span><strong id="bdGuard">₹0</strong></div>
+            <div class="bd-row" id="bdHypoRow" style="display:none;"><span>Hypothecation (Finance)</span><strong>₹500</strong></div>
+            <div class="bd-row total"><span>On-Road Price</span><span id="bdBaseOnRoad">₹0</span></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="onRoadPrice">On-Road (₹)</label><input type="number" id="onRoadPrice" value="0" /></div>
+            <div class="form-group"><label for="extraAccessories">Extra (₹)</label><input type="number" id="extraAccessories" value="0" /></div>
+          </div>
+          <div class="form-group"><label for="discountAmt">Discount (₹)</label><input type="number" id="discountAmt" value="0" /></div>
+          <div id="loanOnlyFields">
+            <div class="form-row">
+              <div class="form-group"><label for="downPayment">Down Payment (₹)</label><input type="number" id="downPayment" value="50000" /></div>
+              <div class="form-group"><label for="processingFee">Processing Fee (₹)</label><input type="number" id="processingFee" value="7500" /></div>
+            </div>
+            <div class="form-group"><label for="roi">Flat Rate ROI (% p.a.)</label><input type="number" id="roi" step="0.05" value="9.50" /></div>
+          </div>
+        </div>
+
+        <div class="summary-card" id="loanSummaryCard">
+          <div class="summary-header">
+            <div><div style="font-size:0.72rem;color:#cbd5e1;font-weight:700;">TOTAL LOAN AMOUNT</div><div class="summary-loan" id="liveLoan">₹0</div></div>
+            <div class="roi-badge"><span id="liveRoiText">9.50% Flat</span><small style="display:block;font-size:0.62rem;color:#e2e8f0;">Flat Rate</small></div>
+          </div>
+          <div class="emi-grid">
+            <div class="emi-card"><div style="font-size:0.7rem;color:#cbd5e1;">1 Year (12m)</div><div class="emi-amt" id="liveEmi12">₹0</div></div>
+            <div class="emi-card"><div style="font-size:0.7rem;color:#cbd5e1;">2 Years (24m)</div><div class="emi-amt" id="liveEmi24">₹0</div></div>
+            <div class="emi-card featured"><div style="font-size:0.7rem;color:#cbd5e1;">3 Years (36m) ★</div><div class="emi-amt" id="liveEmi36">₹0</div></div>
+            <div class="emi-card"><div style="font-size:0.7rem;color:#cbd5e1;">4 Years (48m)</div><div class="emi-amt" id="liveEmi48">₹0</div></div>
+          </div>
+        </div>
+
+        <div class="summary-card" id="cashSummaryCard" style="display:none;">
+          <div class="summary-header">
+            <div><div style="font-size:0.72rem;color:#cbd5e1;font-weight:700;">FINAL DIRECT CASH</div><div class="summary-loan" id="liveCashTotal">₹0</div></div>
+            <div class="roi-badge"><span>CASH</span></div>
+          </div>
+        </div>
+
+        <div class="cart-card" id="multiCartCard" style="display:none;">
+          <div class="card-title" style="margin-bottom:8px;">
+            <span>🏍️ Multi-Bike Quote List (<span id="cartCount">0</span>)</span>
+            <button type="button" class="btn-danger btn-sm" id="btnClearCart" style="width:auto;padding:4px 10px;min-height:auto;">Clear</button>
+          </div>
+          <div id="multiCartList"></div>
+          <button type="button" class="btn btn-whatsapp btn-sm" id="btnSendMultiWa">Send Combined WhatsApp Quote</button>
+        </div>
+
+        <div class="btn-stack">
+          <button type="button" class="btn btn-navy" id="btnAddBikeToCart">➕ Add Bike to Multi-Bike Quote</button>
+          <button type="button" class="btn btn-whatsapp" id="btnSaveAndCustomerWa">Save &amp; Send WhatsApp Quote</button>
+          <button type="button" class="btn btn-yellow" id="btnSaveOnly">Save Lead / Quote Only</button>
+          <a class="btn btn-outline" href="https://docs.google.com/spreadsheets/d/1cP5pbg4i5xA_9-WhzsR0Jov45oG-iNybUwLN-E4IUxs/edit" target="_blank" rel="noopener">📊 Open Google Sheet</a>
+        </div>
+      </section>
+
+      <section id="tab-leads" class="tab-panel">
+        
+        <div class="card" style="padding:10px 12px;background:var(--navy);color:var(--yellow);text-align:center;font-size:0.82rem;font-weight:800;">
+          🔒 Private Staff View — Dipesh Patel Only
+        </div>
+        <div class="card" style="padding:12px;">
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-navy btn-sm" id="btnSyncPending">↑ Sync Pending (<span id="pendingCountText">0</span>)</button>
+            <button type="button" class="btn btn-yellow btn-sm" id="btnExportCsv">⬇ Export CSV</button>
+          </div>
+          <a class="btn btn-outline btn-sm" href="https://docs.google.com/spreadsheets/d/1cP5pbg4i5xA_9-WhzsR0Jov45oG-iNybUwLN-E4IUxs/edit" target="_blank" rel="noopener">📊 Open My Google Sheet</a>
+        </div>
+        
+        <div id="leadsContainer"></div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <div class="card-title">Sync &amp; Admin Settings</div>
+          <div class="form-group"><label for="sheetUrlInput">Apps Script Web App URL</label><input type="url" id="sheetUrlInput" /></div>
+          
+          <div class="form-group"><label for="adminPhoneInput">Admin WhatsApp Number</label><input type="tel" id="adminPhoneInput" maxlength="10" /></div>
+          <button type="button" class="btn btn-yellow" id="btnSaveSettings">Save Settings</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    (function () {
+      const IS_MASTER = false;
+      let selectedStaff = "Dipesh Patel";
+      let adminUnlocked = IS_MASTER;
+      let paymentMode = "Loan";
+      let multiCart = [];
+      const LEADS_KEY = "nexora_2w_leads_dipesh_new";
+      const DELETED_KEY = "nexora_2w_deleted_new_v1";
+      const SETTINGS_KEY = "nexora_2w_settings_new_v1";
+      const FRESH_KEY = "nexora_new_reset_2026_12_24";
+      const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwW5rXDFJhxeF3HNrApeXQM5hQgXVUyLv9Su36_SotFWynroY_ni5k9BMsJehA2EZjd/exec";
+      const STATUS_LIST = ["New Lead", "Contacted", "Docs Pending", "Approved", "Disbursed", "Cash Quote", "Rejected"];
+
+      const RE_PRICE_LIST = [
+        { name: "BULLET-350 MILITRY BLACK", exShowroom: 166981, rto: 10391, ins: 11987, onRoad: 187941, nildep: 4986, warranty: 3998, guard: 7450, onRoadAll: 204355 },
+        { name: "BULLET-350 BATTALION BLACK", exShowroom: 169243, rto: 10506, ins: 12031, onRoad: 191780, nildep: 5015, warranty: 3998, guard: 7450, onRoadAll: 208243 },
+        { name: "BULLET 350 THE STANDARD (BLACK,MAROON)", exShowroom: 193273, rto: 11727, ins: 12505, onRoad: 217505, nildep: 5325, warranty: 3998, guard: 7450, onRoadAll: 234278 },
+        { name: "BULLET 350 BLACK GOLD", exShowroom: 211250, rto: 12642, ins: 12860, onRoad: 236752, nildep: 5557, warranty: 3998, guard: 7450, onRoadAll: 253757 },
+        { name: "CLASSIC 350 MADRAS RED", exShowroom: 196227, rto: 11878, ins: 12564, onRoad: 220669, nildep: 5360, warranty: 3998, guard: 7450, onRoadAll: 237477 },
+        { name: "CLASSIC 350 MEDALLION BRONZE", exShowroom: 200633, rto: 12102, ins: 12619, onRoad: 225354, nildep: 5400, warranty: 3998, guard: 7450, onRoadAll: 242202 },
+        { name: "CLASSIC 350 COMMANDO SAND/GORKHA GREEN", exShowroom: 212370, rto: 12699, ins: 12882, onRoad: 237951, nildep: 5572, warranty: 3998, guard: 7150, onRoadAll: 254671 },
+        { name: "CLASSIC 350 GUN GREY/STEALTH BLACK", exShowroom: 221179, rto: 13146, ins: 13056, onRoad: 247381, nildep: 5688, warranty: 3998, guard: 7150, onRoadAll: 264217 },
+        { name: "CLASSIC -350 EMRALD GREEN/SIGNATURE WHITE", exShowroom: 226069, rto: 13395, ins: 13153, onRoad: 252617, nildep: 5747, warranty: 3998, guard: 7450, onRoadAll: 269812 },
+        { name: "GOAN CLASSIC-350 SHAKE BLACK/PURPLE HAZE", exShowroom: 227114, rto: 13448, ins: 13173, onRoad: 253735, nildep: 5760, warranty: 3998, guard: 7450, onRoadAll: 270943 },
+        { name: "GOAN CLASSIC-350 TRIP TEAL GREEN/RAVE RED", exShowroom: 230012, rto: 13596, ins: 13229, onRoad: 256837, nildep: 5202, warranty: 3998, guard: 7450, onRoadAll: 273487 },
+        { name: "HUNTER 350 TARAMAC BLCK", exShowroom: 152235, rto: 9641, ins: 11848, onRoad: 173724, nildep: 4895, warranty: 3998, guard: 6650, onRoadAll: 189267 },
+        { name: "HUNTER 350 (DAPPER GREY/RIO WHITE/GRAPHITE GREY)", exShowroom: 167703, rto: 10427, ins: 12001, onRoad: 190131, nildep: 4993, warranty: 3998, guard: 6650, onRoadAll: 205772 },
+        { name: "HUNTER 350-REBELBLUE/TOKYO BLACK/LONDON RED/MOONSHOT WHITE/MUMBAI YELLOW", exShowroom: 172445, rto: 10668, ins: 12095, onRoad: 195208, nildep: 5055, warranty: 3998, guard: 6650, onRoadAll: 210911 },
+        { name: "Meteor 350 Fire Ball (Orange/Grey )", exShowroom: 201590, rto: 12150, ins: 12670, onRoad: 226410, nildep: 5433, warranty: 3998, guard: 7150, onRoadAll: 242991 },
+        { name: "Meteor 350 Steller (Matt grey/Marine Blue)", exShowroom: 210201, rto: 12588, ins: 12840, onRoad: 235629, nildep: 5542, warranty: 3998, guard: 7450, onRoadAll: 252619 },
+        { name: "Meteor 350 Aurora Red/Retro Green", exShowroom: 213167, rto: 12739, ins: 12898, onRoad: 238804, nildep: 5584, warranty: 3998, guard: 7450, onRoadAll: 255836 },
+        { name: "Meteor 350 Supernova Black", exShowroom: 223077, rto: 13243, ins: 13093, onRoad: 249413, nildep: 5708, warranty: 3998, guard: 7450, onRoadAll: 266569 },
+        { name: "SCRAM 440 TRAIL GREEN NTBT", exShowroom: 224805, rto: 11535, ins: 22488, onRoad: 258828, nildep: 5740, warranty: 7299, guard: 8050, onRoadAll: 279917 },
+        { name: "SCRAM 440 FORCE BLUE/GREY/TEAL NTBT", exShowroom: 232371, rto: 11859, ins: 22642, onRoad: 266872, nildep: 5841, warranty: 7299, guard: 8050, onRoadAll: 288062 },
+        { name: "GUERRILLA-450 PEIX BRONZE DASH/ASH GREEN", exShowroom: 269119, rto: 13434, ins: 23402, onRoad: 305955, nildep: 6341, warranty: 7299, guard: 8050, onRoadAll: 327645 },
+        { name: "GUERRILLA-450 BRAVA BLUE,YELLOW RIBBON", exShowroom: 274523, rto: 13665, ins: 23515, onRoad: 311703, nildep: 6383, warranty: 7299, guard: 8050, onRoadAll: 333435 },
+        { name: "GUERRILLA-450 APEX RED/TWILIGHT BLUE C-11", exShowroom: 251063, rto: 12660, ins: 23023, onRoad: 286746, nildep: 6089, warranty: 7299, guard: 8050, onRoadAll: 308184 },
+        { name: "GUERRILLA-450 APEX BLACK/APEX GREEN C-11", exShowroom: 258309, rto: 12970, ins: 23179, onRoad: 294458, nildep: 6173, warranty: 7299, guard: 8050, onRoadAll: 315980 },
+        { name: "HIMALAYAN-440 MUSTANG BROWN SELA BLACK NELON WHITE", exShowroom: 229900, rto: 11753, ins: 22593, onRoad: 264246, nildep: 5872, warranty: 7299, guard: 4650, onRoadAll: 282067 },
+        { name: "Himalayan Kaza Brown", exShowroom: 308029, rto: 15101, ins: 22642, onRoad: 345772, nildep: 7841, warranty: 7299, guard: 9750, onRoadAll: 370662 },
+        { name: "Himalayan Poppy Blue", exShowroom: 312353, rto: 15287, ins: 24297, onRoad: 351937, nildep: 8868, warranty: 7299, guard: 9750, onRoadAll: 377854 },
+        { name: "Himalayan Kamet White", exShowroom: 316678, rto: 15472, ins: 24385, onRoad: 356535, nildep: 8925, warranty: 7299, guard: 9750, onRoadAll: 382509 },
+        { name: "Himalayan Hanle Black", exShowroom: 322081, rto: 15703, ins: 24498, onRoad: 362282, nildep: 7993, warranty: 7299, guard: 9750, onRoadAll: 387324 },
+        { name: "Himalayan Mana Black", exShowroom: 339564, rto: 16453, ins: 24858, onRoad: 380875, nildep: 8222, warranty: 7299, guard: 9750, onRoadAll: 406146 },
+        { name: "BULLET 650, CANNON BLACK BATTLESHIP BLUE", exShowroom: 364856, rto: 17737, ins: 25381, onRoad: 407974, nildep: 7493, warranty: 9099, guard: 8850, onRoadAll: 433416 },
+        { name: "CLASSIC-650 BRUNTINGTHOPRE BLUE/VALLAM RED", exShowroom: 367592, rto: 17654, ins: 25439, onRoad: 410685, nildep: 7581, warranty: 9099, guard: 8850, onRoadAll: 436215 },
+        { name: "CLASSIC-650 TEAL", exShowroom: 372427, rto: 17861, ins: 25538, onRoad: 415826, nildep: 7743, warranty: 9099, guard: 8850, onRoadAll: 441518 },
+        { name: "CLASSIC-650 BLACK CHROME", exShowroom: 382097, rto: 18276, ins: 25737, onRoad: 426110, nildep: 7770, warranty: 9099, guard: 8850, onRoadAll: 451829 },
+        { name: "INTERCEPTOR 650 - CALI GREEN/CANYON RED", exShowroom: 337909, rto: 16382, ins: 24825, onRoad: 379116, nildep: 7199, warranty: 9099, guard: 8250, onRoadAll: 403664 },
+        { name: "INTERCEPTOR 650 SUNSET STRIP", exShowroom: 346836, rto: 16764, ins: 25009, onRoad: 388609, nildep: 7301, warranty: 9099, guard: 8250, onRoadAll: 413259 },
+        { name: "INTERCEPTOR 650 -BLACK RAY/BARCELONA BLUE", exShowroom: 357987, rto: 17242, ins: 25241, onRoad: 400470, nildep: 7456, warranty: 9099, guard: 8250, onRoadAll: 425275 },
+        { name: "INTERCEPTOR 650 - MARK 2", exShowroom: 369137, rto: 17720, ins: 25470, onRoad: 412327, nildep: 7603, warranty: 9099, guard: 8250, onRoadAll: 437279 },
+        { name: "INTERCEPTOR BEAR 650- BROADWALK WHITE", exShowroom: 378208, rto: 18109, ins: 25657, onRoad: 421974, nildep: 7640, warranty: 9099, guard: 8250, onRoadAll: 446963 },
+        { name: "INTERCEPTOR BEAR 650 WILD HONEY YELLOW", exShowroom: 383790, rto: 18348, ins: 25773, onRoad: 427911, nildep: 7709, warranty: 9099, guard: 8250, onRoadAll: 452969 },
+        { name: "INTERCEPTOR BEAR 650 GLDN SHDW BLACK", exShowroom: 391598, rto: 18683, ins: 25874, onRoad: 436155, nildep: 7890, warranty: 9099, guard: 8250, onRoadAll: 461394 },
+        { name: "INTERCEPTOR BEAR 650 BEAR WHITE 249", exShowroom: 399990, rto: 19042, ins: 26109, onRoad: 445141, nildep: 7999, warranty: 9099, guard: 8250, onRoadAll: 470489 },
+        { name: "CONTINENTAL GT 650 BRITISH GREEN/ROCKER RED", exShowroom: 358427, rto: 17261, ins: 25248, onRoad: 400936, nildep: 7721, warranty: 9099, guard: 8250, onRoadAll: 426006 },
+        { name: "CONT GT 650 ALLOY APEX GREY", exShowroom: 380921, rto: 18225, ins: 25714, onRoad: 424860, nildep: 7753, warranty: 9099, guard: 8250, onRoadAll: 449962 },
+        { name: "CONTINENTAL GT 650 MR.CLEAN", exShowroom: 387667, rto: 18514, ins: 25853, onRoad: 432034, nildep: 7810, warranty: 9099, guard: 8250, onRoadAll: 457193 },
+        { name: "SUPER METEOR-650 C-22 CONNECTED ASTRAL BLACK", exShowroom: 405988, rto: 19833, ins: 26232, onRoad: 452053, nildep: 8077, warranty: 9099, guard: 8670, onRoadAll: 477899 },
+        { name: "SUPER METEOR-650 INTERSTELLAR C-22 CONNECTED (GREEN/ GREY)", exShowroom: 422972, rto: 20027, ins: 26583, onRoad: 469582, nildep: 8294, warranty: 9099, guard: 8670, onRoadAll: 495645 },
+        { name: "SUPER METEOR-650 C-22 CONNECTED CELESTIAL(RED/ BLUE )", exShowroom: 439960, rto: 20755, ins: 26935, onRoad: 487650, nildep: 8513, warranty: 9099, guard: 8670, onRoadAll: 513932 },
+        { name: "SHOTGUN650 - Sheet Metal Grey", exShowroom: 401002, rto: 19086, ins: 26128, onRoad: 446216, nildep: 8012, warranty: 9099, guard: 8850, onRoadAll: 472177 },
+        { name: "SHOTGUN650 - Green Drill", exShowroom: 412947, rto: 19598, ins: 26376, onRoad: 458921, nildep: 8167, warranty: 9099, guard: 8850, onRoadAll: 485037 },
+        { name: "SHOTGUN650- Stencil White", exShowroom: 416139, rto: 19735, ins: 26441, onRoad: 462315, nildep: 8207, warranty: 9099, guard: 8850, onRoadAll: 488471 }
+      ];
+
+      if (!localStorage.getItem(FRESH_KEY)) {
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (k.startsWith("nexora_2w_leads_") || k.startsWith("nexora_2w_deleted_")) localStorage.removeItem(k);
+          });
+          localStorage.setItem(FRESH_KEY, "1");
+        } catch {}
+      }
+
+      let settings = { sheetUrl: DEFAULT_SCRIPT_URL, adminPin: "1234", adminPhone: "" };
+      try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); settings = { ...settings, ...s }; } catch {}
+
+      const $ = (id) => document.getElementById(id);
+      const formatINR = (v) => "₹" + Math.round(Number(v) || 0).toLocaleString("en-IN");
+      const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      let tTimer;
+      function showToast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tTimer); tTimer = setTimeout(() => el.classList.remove("show"), 2400); }
+
+      function loadDeleted() { try { return new Set(JSON.parse(localStorage.getItem(DELETED_KEY) || "[]").map(String)); } catch { return new Set(); } }
+      function addDeleted(id) { const s = loadDeleted(); s.add(String(id)); localStorage.setItem(DELETED_KEY, JSON.stringify(Array.from(s))); }
+      function loadLeads() { try { const d = loadDeleted(); return JSON.parse(localStorage.getItem(LEADS_KEY) || "[]").filter(x => !d.has(String(x.id))); } catch { return []; } }
+      function saveLeads(list) { localStorage.setItem(LEADS_KEY, JSON.stringify(list)); }
+
+      function calcEMI(p, rate, m) {
+        if (p <= 0 || m <= 0) return 0;
+        return Math.round((p + p * (rate / 100) * (m / 12)) / m);
+      }
+
+      function populateBikes() {
+        const sel = $("bikeModel");
+        sel.innerHTML = RE_PRICE_LIST.map((m, i) => `<option value="${esc(m.name)}" data-idx="${i}">${esc(m.name)} (${formatINR(m.onRoadAll)})</option>`).join("");
+        sel.selectedIndex = 4;
+        applyBikePrice();
+      }
+
+      function applyBikePrice() {
+        const opt = $("bikeModel").options[$("bikeModel").selectedIndex];
+        const m = RE_PRICE_LIST[Number(opt ? opt.dataset.idx : 0)] || RE_PRICE_LIST[0];
+        const comp = $("chkCompOnly").checked, war = $("chkWarranty").checked, grd = $("chkGuard").checked;
+        $("lblCompOnlyPrice").textContent = formatINR(m.ins);
+        $("lblWarrantyPrice").textContent = formatINR(m.warranty);
+        $("lblGuardPrice").textContent = formatINR(m.guard);
+        $("bdExShowroom").textContent = formatINR(m.exShowroom);
+        $("bdRto").textContent = formatINR(m.rto);
+        $("bdInsLabel").textContent = comp ? "Insurance (Comp Only)" : "Insurance (Total)";
+        $("bdIns").textContent = formatINR(comp ? m.ins : m.ins + m.nildep);
+        $("bdWarranty").textContent = formatINR(m.warranty);
+        $("bdWarrantyRow").style.display = war ? "flex" : "none";
+        $("bdGuard").textContent = formatINR(m.guard);
+        $("bdGuardRow").style.display = grd ? "flex" : "none";
+        let price = m.onRoad + (comp ? 0 : m.nildep) + (war ? m.warranty : 0) + (grd ? m.guard : 0);
+        if (!comp && war && grd) price = m.onRoadAll;
+        $("bdBaseOnRoad").textContent = formatINR(price);
+        $("onRoadPrice").value = price;
+        if ($("bdHypoRow")) $("bdHypoRow").style.display = (paymentMode === "Loan") ? "flex" : "none";
+        updateLiveUI();
+      }
+
+      function getCalc() {
+        const onRoad = +$("onRoadPrice").value || 0, extra = +$("extraAccessories").value || 0, disc = +$("discountAmt").value || 0;
+        const finalPrice = Math.max(0, onRoad + extra - disc);
+        const down = paymentMode === "Loan" ? (+$("downPayment").value || 0) : 0;
+        const fee = paymentMode === "Loan" ? (+$("processingFee").value || 0) : 0;
+        const roi = paymentMode === "Loan" ? (+$("roi").value || 9.5) : 0;
+        const loanAmount = paymentMode === "Loan" ? Math.max(0, finalPrice - down + fee) : 0;
+        const opt = $("bikeModel").options[$("bikeModel").selectedIndex];
+        const m = RE_PRICE_LIST[Number(opt ? opt.dataset.idx : 0)] || RE_PRICE_LIST[0];
+        return {
+          paymentMode, onRoadPrice: onRoad, extraAccessories: extra, discountAmt: disc, finalPrice,
+          downPayment: down, processingFee: fee, roi, loanAmount,
+          emi12: calcEMI(loanAmount, roi, 12), emi24: calcEMI(loanAmount, roi, 24),
+          emi36: calcEMI(loanAmount, roi, 36), emi48: calcEMI(loanAmount, roi, 48),
+          breakdown: {
+            exShowroom: m.exShowroom, rto: m.rto,
+            insLabel: $("chkCompOnly").checked ? "Insurance (Comp Only)" : "Insurance (Comp + Nildep+RTI)",
+            insAmount: $("chkCompOnly").checked ? m.ins : (m.ins + m.nildep),
+            warranty: $("chkWarranty").checked ? m.warranty : 0,
+            guard: $("chkGuard").checked ? m.guard : 0
+          }
+        };
+      }
+
+      function updateLiveUI() {
+        const c = getCalc();
+        $("liveLoan").textContent = formatINR(c.loanAmount);
+        $("liveRoiText").textContent = c.roi.toFixed(2) + "% Flat";
+        $("liveEmi12").textContent = formatINR(c.emi12);
+        $("liveEmi24").textContent = formatINR(c.emi24);
+        $("liveEmi36").textContent = formatINR(c.emi36);
+        $("liveEmi48").textContent = formatINR(c.emi48);
+        $("liveCashTotal").textContent = formatINR(c.finalPrice);
+      }
+
+      async function postSheet(payload) {
+        if (!settings.sheetUrl) return false;
+        try { await fetch(settings.sheetUrl, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(payload) }); return true; }
+        catch { return false; }
+      }
+
+      function formatBreakdownText(l) {
+        let txt = "";
+        if (l.breakdown) {
+          const b = l.breakdown;
+          txt += `• ${formatINR(b.exShowroom)} : Ex-Showroom Price\n`;
+          txt += `• ${formatINR(b.rto)} : RTO Charges\n`;
+          txt += `• ${formatINR(b.insAmount)} : ${b.insLabel}\n`;
+          if (b.warranty > 0) txt += `• ${formatINR(b.warranty)} : Extended Warranty (+2 Yr RSA)\n`;
+          if (b.guard > 0) txt += `• ${formatINR(b.guard)} : Engine Guard + Sump Guard\n`;
+        }
+        if (l.extraAccessories > 0) txt += `• ${formatINR(l.extraAccessories)} : Extra Accessories\n`;
+        if (l.discountAmt > 0) txt += `• -${formatINR(l.discountAmt)} : Discount / Offer\n`;
+        if (l.paymentMode === "Loan") txt += `• ${formatINR(500)} : Hypothecation Charges\n`;
+        return txt;
+      }
+
+      function waUrl(l) {
+        const isLoan = l.paymentMode === "Loan";
+        const hypo = isLoan ? 500 : 0;
+        const totalOnRoad = (Number(l.finalPrice) || 0) + hypo;
+        const rLabel = Number(l.roi || 9.5).toFixed(2) + "% Flat";
+        const bd = formatBreakdownText(l);
+        const emiBlock = `*Monthly EMI Options:*\n` +
+          `• ${formatINR(l.emi12)} x 12 EMI (1 Year)\n` +
+          `• ${formatINR(l.emi24)} x 24 EMI (2 Years)\n` +
+          `• ${formatINR(l.emi36)} x 36 EMI (3 Years)\n` +
+          `• ${formatINR(l.emi48)} x 48 EMI (4 Years)`;
+        const msg = !isLoan
+          ? `Hello ${l.customerName},\n*Maru Automobiles — Direct Cash Quotation*\n\nBike: *${l.bikeModel}*\n\n*Price Bifurcation:*\n${bd}*Total On-Road Price: ${formatINR(totalOnRoad)}*\n${l.notes ? `\nRemark: ${l.notes}\n` : ""}\nExecutive: ${l.staff}`
+          : `Hello ${l.customerName},\n*Maru Automobiles — Finance / EMI Quotation*\n\nBike: *${l.bikeModel}*\n\n*Price Bifurcation:*\n${bd}*Total On-Road Price (incl. Hypothecation): ${formatINR(totalOnRoad)}*\n\nDown Payment: ${formatINR(l.downPayment)}\nProcessing Fee: ${formatINR(l.processingFee)}\nLoan Amount: *${formatINR(l.loanAmount)}* @ ${rLabel}\n\n${emiBlock}\n${l.notes ? `\nRemark: ${l.notes}\n` : ""}\nExecutive: ${l.staff}`;
+        return `https://wa.me/91${String(l.phone).slice(-10)}?text=${encodeURIComponent(msg)}`;
+      }
+
+      function renderLeads() {
+        const all = loadLeads();
+        const filterVal = IS_MASTER && $("leadsStaffFilter") ? $("leadsStaffFilter").value : "ALL";
+        let list = all;
+        if (IS_MASTER && !adminUnlocked) list = all.filter(x => x.staff === selectedStaff);
+        else if (IS_MASTER && filterVal !== "ALL") list = all.filter(x => x.staff === filterVal);
+
+        const pendingAll = all.filter(x => x.syncStatus !== "Synced").length;
+        if ($("pendingCountText")) $("pendingCountText").textContent = pendingAll;
+        const pill = $("headerSyncPill");
+        pill.textContent = pendingAll === 0 ? "● Sheet Synced" : `● ${pendingAll} Pending`;
+        pill.classList.toggle("pending", pendingAll > 0);
+
+        if (IS_MASTER && $("kpiTotal")) {
+          $("kpiTotal").textContent = list.length;
+          $("kpiCash").textContent = list.filter(x => x.paymentMode === "Direct Cash").length;
+          $("kpiApproved").textContent = list.filter(x => String(x.status).toLowerCase() === "approved").length;
+          $("kpiDisbursed").textContent = list.filter(x => String(x.status).toLowerCase() === "disbursed").length;
+          $("kpiPending").textContent = pendingAll;
+          $("kpiMode").textContent = !adminUnlocked ? "STAFF" : (filterVal === "ALL" ? "ALL" : filterVal.split(" ")[0].toUpperCase());
+        }
+
+        $("leadsContainer").innerHTML = list.length === 0
+          ? `<div class="card" style="text-align:center;color:var(--muted);">No leads yet. Create a new quote or tap Fetch All Leads.</div>`
+          : list.map(l => `
+            <div class="lead-card">
+              <div class="lead-top">
+                <div><div class="lead-name">${esc(l.customerName)}</div><div class="lead-phone">📞 ${esc(l.phone)}</div></div>
+                <div style="font-size:0.72rem;color:var(--muted);font-weight:700;">${esc(l.date)}</div>
+              </div>
+              <div class="badges-row">
+                <span class="badge badge-mode">${esc(l.paymentMode)}</span>
+                <span class="badge badge-bike">${esc(l.bikeModel)}</span>
+                ${IS_MASTER ? `<span class="badge badge-staff">${esc(l.staff)}</span>` : ""}
+                <span class="badge ${l.syncStatus === "Synced" ? "badge-synced" : "badge-pending"}">${esc(l.syncStatus)}</span>
+              </div>
+              <div class="lead-metrics">
+                <div><div class="m-label">On-Road</div><div class="m-val">${formatINR(l.finalPrice)}</div></div>
+                <div><div class="m-label">Loan Amt</div><div class="m-val">${formatINR(l.loanAmount)}</div></div>
+                <div><div class="m-label">3 Yr EMI</div><div class="m-val">${formatINR(l.emi36)}</div></div>
+              </div>
+              <select class="status-select" data-id="${esc(l.id)}" style="min-height:38px;padding:6px;font-size:0.82rem;">
+                ${STATUS_LIST.map(s => `<option value="${s}" ${l.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <div class="lead-actions">
+                <a class="act-btn act-call" href="tel:+91${esc(l.phone)}">📞 Call</a>
+                <a class="act-btn act-wa" href="${waUrl(l)}" target="_blank">💬 Quote</a>
+                <a class="act-btn act-admin" href="https://wa.me/${settings.adminPhone ? "91" + settings.adminPhone : ""}?text=${encodeURIComponent(l.staff + ": " + l.customerName + " - " + l.status)}" target="_blank">🔔 Admin</a>
+                ${IS_MASTER && adminUnlocked ? `<button type="button" class="act-btn act-del" data-del="${esc(l.id)}">🗑</button>` : ""}
+              </div>
+            </div>
+          `).join("");
+      }
+
+      async function saveQuote(openWa) {
+        const name = $("custName").value.trim(), phone = $("custPhone").value.replace(/\D/g, "");
+        if (!name || phone.length !== 10) { showToast("Enter Name & 10-digit Phone"); return; }
+        const lead = {
+          id: "NX-" + Date.now(),
+          date: new Date().toLocaleDateString("en-GB"),
+          staff: selectedStaff,
+          customerName: name, phone,
+          bikeModel: $("bikeModel").value,
+          ...getCalc(),
+          status: paymentMode === "Direct Cash" ? "Cash Quote" : "New Lead",
+          syncStatus: "Pending Sync",
+          notes: $("custRemark").value.trim()
+        };
+        const list = loadLeads(); list.unshift(lead); saveLeads(list); renderLeads();
+        $("custName").value = ""; $("custPhone").value = ""; $("custRemark").value = "";
+        if (openWa) window.open(waUrl(lead), "_blank");
+        if (await postSheet(lead)) { lead.syncStatus = "Synced"; saveLeads(list); renderLeads(); }
+        renderLeads();
+        showToast("Quote Saved!");
+      }
+
+      function renderCart() {
+        const card = $("multiCartCard");
+        if (!multiCart.length) { card.style.display = "none"; return; }
+        card.style.display = "block";
+        $("cartCount").textContent = multiCart.length;
+        $("multiCartList").innerHTML = multiCart.map((b, i) => `
+          <div class="cart-item">
+            <div><strong>${i+1}. ${esc(b.bikeModel)}</strong><div style="color:var(--muted);font-size:0.72rem;">On-Road: ${formatINR(b.finalPrice)} | 3Y EMI: ${formatINR(b.emi36)}</div></div>
+            <button type="button" class="cart-del" data-cart-del="${i}">✕</button>
+          </div>
+        `).join("");
+      }
+
+      // Events
+      document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn,.tab-panel").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); $(b.dataset.tab).classList.add("active");
+        if (b.dataset.tab === "tab-leads") renderLeads();
+      }));
+      document.querySelectorAll(".paymode-btn").forEach(b => b.addEventListener("click", () => {
+        paymentMode = b.dataset.mode;
+        document.querySelectorAll(".paymode-btn").forEach(x => x.classList.toggle("active", x === b));
+        $("loanOnlyFields").style.display = paymentMode === "Loan" ? "block" : "none";
+        $("loanSummaryCard").style.display = paymentMode === "Loan" ? "block" : "none";
+        $("cashSummaryCard").style.display = paymentMode === "Direct Cash" ? "block" : "none";
+        updateLiveUI();
+      }));
+      document.querySelectorAll("#staffPills .staff-pill").forEach(p => p.addEventListener("click", () => {
+        document.querySelectorAll("#staffPills .staff-pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active"); selectedStaff = p.dataset.staff;
+      }));
+      ["bikeModel","chkCompOnly","chkWarranty","chkGuard"].forEach(id => $(id).addEventListener("change", applyBikePrice));
+      ["onRoadPrice","extraAccessories","discountAmt","downPayment","processingFee","roi"].forEach(id => $(id).addEventListener("input", updateLiveUI));
+      $("custPhone").addEventListener("input", () => {
+        const d = $("custPhone").value.replace(/\D/g,"").slice(0,10);
+        $("custPhone").value = d;
+        $("btnCallInline").href = d.length === 10 ? "tel:+91" + d : "#";
+      });
+      $("btnAddBikeToCart").addEventListener("click", () => {
+        multiCart.push({ bikeModel: $("bikeModel").value, ...getCalc() });
+        renderCart(); showToast("Added to Multi-Bike Quote!");
+      });
+      $("multiCartList").addEventListener("click", e => {
+        const d = e.target.closest("[data-cart-del]");
+        if (d) { multiCart.splice(Number(d.dataset.cartDel), 1); renderCart(); }
+      });
+      $("btnClearCart").addEventListener("click", () => { multiCart = []; renderCart(); });
+      $("btnSendMultiWa").addEventListener("click", () => {
+        const name = $("custName").value.trim(), phone = $("custPhone").value.replace(/\D/g,"");
+        if (!name || phone.length !== 10) { showToast("Enter Name & 10-digit Phone"); return; }
+        if (!multiCart.length) { showToast("Add at least 1 bike first"); return; }
+        let msg = `Hello ${name},\n*Maru Automobiles — Multi-Bike Quotation*\n`;
+        multiCart.forEach((b, i) => {
+          const isLoan = b.paymentMode === "Loan";
+          const hypo = isLoan ? 500 : 0;
+          const totalOnRoad = (Number(b.finalPrice) || 0) + hypo;
+          msg += `\n*${i+1}) ${b.bikeModel}* (${b.paymentMode})\n${formatBreakdownText(b)}*Total On-Road Price${isLoan ? " (incl. Hypothecation)" : ""}: ${formatINR(totalOnRoad)}*`;
+          if (isLoan) {
+            msg += `\nDown Payment: ${formatINR(b.downPayment)} | Processing Fee: ${formatINR(b.processingFee)} | Loan: *${formatINR(b.loanAmount)}* @ ${Number(b.roi || 9.5).toFixed(2)}% Flat`;
+            msg += `\n• ${formatINR(b.emi12)} x 12 EMI (1 Year)\n• ${formatINR(b.emi24)} x 24 EMI (2 Years)\n• ${formatINR(b.emi36)} x 36 EMI (3 Years)\n• ${formatINR(b.emi48)} x 48 EMI (4 Years)`;
+          }
+          msg += `\n`;
+        });
+        msg += `\nExecutive: ${selectedStaff}`;
+        window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+      });
+      $("btnSaveAndCustomerWa").addEventListener("click", () => saveQuote(true));
+      $("btnSaveOnly").addEventListener("click", () => saveQuote(false));
+
+      if (IS_MASTER) {
+        $("btnStaffView").addEventListener("click", () => { adminUnlocked = false; $("btnStaffView").classList.add("active"); $("btnAdminPin").classList.remove("active"); $("btnAdminPin").textContent = "🔒 Admin View (PIN)"; renderLeads(); });
+        $("btnAdminPin").addEventListener("click", () => {
+          if (adminUnlocked) return;
+          const pin = prompt("Enter Admin PIN:");
+          if (pin === settings.adminPin) { adminUnlocked = true; $("btnAdminPin").classList.add("active"); $("btnStaffView").classList.remove("active"); $("btnAdminPin").textContent = "🔓 Admin Unlocked"; renderLeads(); }
+          else if (pin !== null) showToast("Wrong PIN!");
+        });
+        $("leadsStaffFilter").addEventListener("change", renderLeads);
+        $("btnFetchAll").addEventListener("click", async () => {
+          try {
+            const res = await fetch(settings.sheetUrl, { method:"GET", cache:"no-store" });
+            const data = await res.json();
+            const remote = Array.isArray(data) ? data : (data.leads || []);
+            const del = loadDeleted();
+            const mapped = remote.map((r, i) => ({
+              id: String(r.id || r.ID || ("SH-" + i)),
+              date: String(r.date || r.Date || ""),
+              staff: String(r.staff || r["Sales Executive"] || ""),
+              paymentMode: String(r.paymentMode || r.Mode || "Loan"),
+              customerName: String(r.customerName || r["Customer Name"] || ""),
+              phone: String(r.phone || r["Phone Number"] || ""),
+              bikeModel: String(r.bikeModel || r["Bike Model"] || ""),
+              finalPrice: Number(r.finalPrice || r["On-Road Price"] || 0) || 0,
+              downPayment: Number(r.downPayment || r["Down Payment"] || 0) || 0,
+              loanAmount: Number(r.loanAmount || r["Loan Amount"] || 0) || 0,
+              emi36: Number(r.emi36 || r["EMI (3 Yr)"] || 0) || 0,
+              status: String(r.status || r.Status || "New Lead"),
+              syncStatus: "Synced"
+            })).filter(x => !del.has(String(x.id)));
+            saveLeads(mapped); renderLeads(); showToast(`Fetched ${mapped.length} leads!`);
+          } catch { showToast("Check Apps Script doGet"); }
+        });
+        $("btnExportCsv").addEventListener("click", () => {
+          const all = loadLeads();
+          if (!all.length) { showToast("No leads to export"); return; }
+          const headers = ["ID","Date","Staff","Mode","Customer","Phone","Bike Model","On-Road Price","Down Payment","Processing Fee","ROI","Loan Amount","EMI 1Y","EMI 2Y","EMI 3Y","EMI 4Y","Status","Sync Status","Notes"];
+          const escC = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+          const lines = [headers.map(escC).join(",")].concat(all.map(l => [l.id,l.date,l.staff,l.paymentMode,l.customerName,l.phone,l.bikeModel,l.finalPrice,l.downPayment,l.processingFee||0,l.roi||9.5,l.loanAmount,l.emi12||0,l.emi24||0,l.emi36||0,l.emi48||0,l.status,l.syncStatus,l.notes||""].map(escC).join(",")));
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type:"text/csv" }));
+          a.download = "NEXORA_Master_Leads_19Col.csv";
+          a.click();
+        });
+        $("leadsContainer").addEventListener("click", async e => {
+          const d = e.target.closest("[data-del]");
+          if (!d || !adminUnlocked) return;
+          if (!confirm("Delete this lead permanently?")) return;
+          const sid = String(d.dataset.del);
+          const found = loadLeads().find(x => String(x.id) === sid);
+          addDeleted(sid);
+          saveLeads(loadLeads().filter(x => String(x.id) !== sid));
+          renderLeads();
+          await postSheet({ action:"deleteLead", id:sid, staff: found ? found.staff : "" });
+          showToast("Lead deleted!");
+        });
+      } else {
+        $("btnExportCsv").addEventListener("click", () => {
+          const all = loadLeads();
+          if (!all.length) { showToast("No leads to export"); return; }
+          const escC = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+          const lines = ["ID,Date,Staff,Mode,Customer,Phone,Bike Model,On-Road,Loan,3Y EMI,Status"].concat(all.map(l => [l.id,l.date,l.staff,l.paymentMode,l.customerName,l.phone,l.bikeModel,l.finalPrice,l.loanAmount,l.emi36,l.status].map(escC).join(",")));
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type:"text/csv" }));
+          a.download = "nexora_leads.csv";
+          a.click();
+        });
+      }
+
+      $("btnSyncPending").addEventListener("click", async () => {
+        const list = loadLeads();
+        for (const l of list) if (l.syncStatus !== "Synced" && await postSheet(l)) l.syncStatus = "Synced";
+        saveLeads(list); renderLeads(); showToast("Synced!");
+      });
+      $("leadsContainer").addEventListener("change", async e => {
+        if (e.target.classList.contains("remark-input")) { const list = loadLeads(); const item = list.find(x => String(x.id) === String(e.target.dataset.rem)); if (item) { item.notes = e.target.value; saveLeads(list); showToast("Remark saved"); } }
+        if (e.target.classList.contains("status-select")) {
+          const list = loadLeads();
+          const item = list.find(x => String(x.id) === String(e.target.dataset.id));
+          if (item) { item.status = e.target.value; item.syncStatus = "Pending Sync"; saveLeads(list); renderLeads(); await postSheet({ ...item, action:"updateStatus" }); }
+        }
+      });
+
+      $("sheetUrlInput").value = settings.sheetUrl;
+      if ($("adminPinInput")) $("adminPinInput").value = settings.adminPin;
+      $("adminPhoneInput").value = settings.adminPhone;
+      $("btnSaveSettings").addEventListener("click", () => {
+        settings = {
+          sheetUrl: $("sheetUrlInput").value.trim() || DEFAULT_SCRIPT_URL,
+          adminPin: ($("adminPinInput") && $("adminPinInput").value.trim()) || "1234",
+          adminPhone: $("adminPhoneInput").value.replace(/\D/g,"").slice(-10)
+        };
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        showToast("Settings Saved!");
+      });
+
+      populateBikes();
+      renderLeads();
+    })();
+  </script>
+</body>
+</html>
